@@ -12,17 +12,17 @@ Username: the authentik username. Password: the WiFi password from the portal ti
 
 | Platform | Steps |
 |---|---|
-| Windows 10/11 | Pick the SSID, enter username and WiFi password, click **Connect** when it asks about the server — after checking the certificate name under **Show certificate details**. |
+| Windows 10/11 | Pick the SSID, enter username and WiFi password, click **Connect** when it asks about the server — after checking the certificate name under **Show certificate details**. Verified on Windows. |
 | iOS / iPadOS | Pick the SSID, enter username and password, tap **Trust** after checking the certificate name. Verified on iOS: works without a profile, wrong passwords are refused. |
-| macOS | As iOS; macOS may ask for the login password to store the certificate trust. |
-| Android 11+ | EAP method **PEAP**, phase 2 **MSCHAPV2**, CA certificate **Use system certificates**, domain = the RADIUS server name, identity = username, anonymous identity empty. |
+| macOS | As iOS; macOS may ask for the login password to store the certificate trust. Verified on macOS. |
+| Android 11+ | EAP method **PEAP**, phase 2 **MSCHAPV2**, CA certificate **Use system certificates**, domain = the RADIUS server name, identity = username, anonymous identity empty. Verified on Android (Samsung): the domain is required, see below. |
 
 The certificate name to confirm is shown on the WiFi password page. A different name means
 a different network: do not connect.
 
 **Android prerequisite for manual setup:** With **Use system certificates** selected,
 you must also enter the RADIUS server's certificate name in the **Domain** field:
-`radius.wus-technik.com` for the W&S network. Selecting the CA certificate alone is not
+for example `radius.example.com`. Selecting the CA certificate alone is not
 enough. Use the server name shown on the WiFi password page, not your email domain or
 username. This applies to the profile-free PEAP setup above as well as TTLS below.
 
@@ -36,8 +36,19 @@ profile; it just does not ask twice.
 server offers PEAP first when it is enabled. Devices with an EAP-TTLS profile decline PEAP
 and get TTLS as before.
 
-Verified on real devices: iOS. Windows, macOS and Android pending, see the checklist in
-[migration.md](migration.md).
+**Verified on real devices: Windows, iOS, macOS and Android (Samsung)**, all without a
+profile. Results:
+
+- username plus WiFi password connects on all four;
+- a wrong password is refused on all four;
+- on Windows, macOS and Android, the SSO password and the previous WiFi password are
+  refused too;
+- a user deactivated in authentik is refused on the next attempt.
+
+Not yet tested on iOS: the SSO password, the previous WiFi password and a deactivated user.
+
+When testing, make sure the device is actually in range of an access point that broadcasts
+the test SSID. A pilot SSID is often enabled on a single access point only.
 
 ## The certificate trust problem
 
